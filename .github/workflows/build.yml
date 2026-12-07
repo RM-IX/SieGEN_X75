@@ -1,0 +1,35 @@
+name: Build NDS ROM
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Normalize filenames to lowercase
+        run: |
+          for f in *; do
+            if [ "$f" != "Makefile" ] && [ -f "$f" ]; then
+              lower=$(echo "$f" | tr '[:upper:]' '[:lower:]')
+              if [ "$f" != "$lower" ]; then
+                mv -v "$f" "$lower"
+              fi
+            fi
+          done
+
+      - name: Compile NDS ROM
+        run: make
+
+      - name: Upload sega_nds.nds
+        uses: actions/upload-artifact@v4
+        with:
+          name: sega_nds
+          path: sega_nds.nds
